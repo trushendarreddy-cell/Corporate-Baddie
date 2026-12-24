@@ -1,141 +1,109 @@
-# CorporateBaddie Backend API & Agent Bridge
+# CorporateBaddie API
 
-The backend service is the persistent data layer, deterministic analytics engine, and multi-agent reasoning bridge behind the CorporateBaddie executive interface.
+The Express service provides the local API, workspace and dataset persistence, deterministic analysis orchestration, and optional LLM-assisted synthesis for the CorporateBaddie frontend.
 
----
+## Responsibilities
 
-## System Architecture
+- Workspace creation, retrieval, and updates.
+- CSV, XLSX, and XLS upload handling and dataset profiling.
+- Local JSONL record storage and workspace metadata persistence.
+- Candidate relationship detection across workspace datasets.
+- Investigation execution, evidence retrieval, and audit metadata.
+- Evidence-constrained follow-up Q&A.
+- Configurable LLM provider fallback across xAI/Groq, Gemini, and Z.ai.
+- Optional Python bridge to a separately installed Analytica-AI project.
 
-```text
-Browser Client (React 19)
-    │
-    ▼ (Vite /api proxy on :3000)
-Express REST API (:4000)
-    │
-    ├── Workspace & Investigation Store (server/store.ts)
-    │     ├── Metadata Catalog: server/data/corporatebaddie.json
-    │     └── Data Lakehouse: server/data/tables/*.jsonl
-    │
-    ├── Dataset Ingestion & Profiling (server/ingest.ts)
-    │     ├── CSV / XLSX / XLS parsing
-    │     └── SHA-256 fingerprinting & schema inference
-    │
-    ├── Multi-Agent Reasoning Bridge (server/agent_bridge.py)
-    │     ├── Subprocess invocation via Python 3.11
-    │     └── Planner -> Coder -> DuckDuckGo Search -> Critic -> Compiler
-    │
-    └── Multi-Provider LLM Fallback (server/llm.ts)
-          ├── Priority 1: xAI / Grok (with optional live web search)
-          ├── Priority 2: Google Gemini 2.5 Flash (@google/genai)
-          └── Priority 3: Z.ai GLM-5 (OpenAI-compatible)
-```
+## Architecture
 
----
+~~~text
+React frontend (Vite :3000)
+        |
+        | HTTP / JSON
+        v
+Express API (:4000)
+        |
+        +-- Workspace and investigation store
+        |     +-- server/data/corporatebaddie.json
+        |     +-- server/data/tables/*.jsonl
+        |
+        +-- Dataset ingestion and profiling
+        |     +-- CSV / XLSX / XLS parsing
+        |     +-- schema inference and SHA-256 fingerprinting
+        |
+        +-- Deterministic analysis and evidence assembly
+        |
+        +-- Configurable LLM provider fallback
+        |     +-- xAI or Groq
+        |     +-- Google Gemini
+        |     +-- Z.ai
+        |
+        +-- Optional Python bridge
+              +-- local Pandas analysis
+              +-- separately installed Analytica-AI integration
+~~~
 
-## Running the Server
+The Python bridge is optional and is not a self-contained agent framework in this repository. External market research is not guaranteed by the current backend.
 
-### Requirements
-- **Node.js**: v20 or newer
-- **Python**: v3.11 or newer (for the Analytica-AI agent bridge)
+## Run locally
 
-### Setup & Run
-From the project root:
+From the repository root:
 
-```bash
-# Install dependencies
-npm install
-
-# Setup environment
-copy .env.example .env
-
-# Run backend API standalone on :4000
+~~~bash
+npm ci
+cp .env.example .env
 npm run api
+~~~
 
-# Or run full stack (API + Frontend) concurrently
-npm run dev:full
-```
+In another terminal, start the frontend with npm run dev. Or use npm run dev:full to launch both processes.
 
-- **Frontend URL**: `http://localhost:3000`
-- **Backend API URL**: `http://localhost:4000`
+- Frontend: http://localhost:3000
+- API: http://localhost:4000
+- Health: GET /api/health
+- Readiness: GET /api/ready
 
----
+## Configuration
 
-## Provider Configuration (`.env`)
+See the root [.env.example](../.env.example) for all supported variables and comments. At least one valid provider key is needed for LLM-assisted reasoning. Deterministic local analysis does not require an LLM key.
 
-```env
-API_PORT=4000
-CORS_ORIGIN=http://localhost:3000
-DATA_DIR=./server/data
-VITE_API_URL=
+For the optional Python bridge, set:
 
-# LLM Fallback priority: grok, gemini, or zai
-LLM_PRIMARY=grok
-LLM_TIMEOUT_MS=30000
+- AGENT_PYTHON: path to a Python executable with the bridge dependencies installed.
+- AGENT_HOME: external project's import path, if required.
+- ANALYTICA_AI_HOME: path to a separately installed Analytica-AI checkout.
 
-# xAI / Grok
-XAI_API_KEY=
-XAI_MODEL=grok-4.6
+Do not commit local paths, environment files, provider keys, or uploaded business data.
 
-# Google Gemini
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+## API endpoints
 
-# Z.ai
-ZAI_API_KEY=
-ZAI_MODEL=glm-5
-ZAI_BASE_URL=https://api.z.ai/api/paas/v4
-```
+Base path: /api
 
-> **Security Note**: Never commit `.env` or paste live API keys into public repositories. `.gitignore` is configured to ignore `.env*` while preserving `.env.example`.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /health | Service health, storage availability, and provider configuration flags |
+| GET | /ready | Storage readiness |
+| GET / POST | /workspaces | List or create workspaces |
+| GET / PATCH | /workspaces/:workspaceId | Read or update workspace metadata |
+| GET | /workspaces/:workspaceId/datasets | List datasets |
+| POST | /workspaces/:workspaceId/datasets/upload | Upload CSV, XLSX, or XLS |
+| GET | /workspaces/:workspaceId/relationships | Detect candidate dataset relationships |
+| GET / DELETE | /datasets/:datasetId | Read or delete a dataset |
+| POST | /investigations | Run an investigation |
+| GET | /investigations?workspaceId=... | List investigation history |
+| GET | /investigations/:runId | Read an investigation |
+| GET | /investigations/:runId/evidence | Read findings, anomalies, trends, sources, and evidence metadata |
+| GET | /investigations/:runId/audit | Read audit metadata |
+| POST | /ask | Ask a follow-up question about an investigation |
 
----
+See [API_SPECIFICATION.txt](../docs/API_SPECIFICATION.txt) for request and response examples.
 
-## Analytica-AI Python Bridge (`agent_bridge.py`)
+## Upload and storage behavior
 
-When an investigation is submitted via `POST /api/investigations`, the server automatically verifies stored dataset files and attempts to invoke `server/agent_bridge.py` through a Python subprocess:
+- Uploads are limited to one file per request and a maximum size of 100 MB.
+- The upload filter accepts CSV, XLSX, and XLS filename extensions.
+- Parsed records and metadata are stored locally under DATA_DIR.
+- The default storage location is server/data.
+- Configure a persistent, access-controlled data directory before using real business data.
 
-1. **Planner Agent**: Analyzes the business question and workspace context to define quantitative hypotheses.
-2. **Coding Agent**: Generates and executes Python/Pandas code against the local JSONL dataset tables to extract empirical metrics and detect anomalies.
-3. **DuckDuckGo Research Agent**: Queries live web sources for external market benchmarks and industry comparisons.
-4. **Critic Agent**: Cross-verifies code outputs against hypotheses, filtering out ungrounded assertions.
-5. **Compiler Agent**: Assembles findings into structured JSON conforming to CorporateBaddie's investigation schema.
+## Security and deployment
 
-If the Python environment is unavailable or encounters an unhandled exception, the API automatically falls back to deterministic local metric calculation and the TypeScript LLM fallback layer.
-
----
-
-## Complete REST API Endpoints
-
-### System & Health
-- `GET /api/health` — Returns service status, storage readiness, and active LLM provider configurations.
-- `GET /api/ready` — Lightweight readiness probe (returns `{ ready: true }` or `503`).
-
-### Workspaces
-- `GET /api/workspaces` — Lists all registered corporate workspaces.
-- `POST /api/workspaces` — Creates a workspace (`{ name, industry, country, currency, description, objective, kpis }`).
-- `GET /api/workspaces/:workspaceId` — Returns workspace metadata and associated dataset list.
-- `PATCH /api/workspaces/:workspaceId` — Updates workspace parameters and objectives.
-
-### Datasets & Ingestion
-- `GET /api/workspaces/:workspaceId/datasets` — Retrieves datasets uploaded to a workspace.
-- `POST /api/workspaces/:workspaceId/datasets/upload` — Multipart form upload (`file`) accepting CSV, XLSX, or XLS. Profiles columns, types, null counts, and generates a SHA-256 hash.
-- `GET /api/workspaces/:workspaceId/relationships` — Analyzes candidate foreign keys and joinable fields across workspace datasets.
-- `GET /api/datasets/:datasetId` — Retrieves detailed column profiles, statistics, and sample rows.
-- `DELETE /api/datasets/:datasetId` — Deletes dataset metadata and cleans up its stored JSONL records.
-
-### Investigations & Reasoning
-- `POST /api/investigations` — Initiates an investigation run for a question. Orchestrates agent bridge, deterministic metric extraction, and LLM reasoning.
-- `GET /api/investigations?workspaceId=...` — Returns history of all investigation runs for a workspace.
-- `GET /api/investigations/:runId` — Retrieves a specific investigation result including findings, metrics, anomalies, confidence, and audit trail.
-- `GET /api/investigations/:runId/evidence` — Returns granular evidence breakdown: claims, anomalies, trends, forecasts, and web sources.
-- `GET /api/investigations/:runId/audit` — Returns full audit data: execution traces, data sources, signals, and engine status.
-- `POST /api/ask` — Natural language follow-up Q&A grounded strictly in the completed investigation's evidence.
-
----
-
-## Governance & Invariant Rules
-
-1. **No Evidence, No Recommendation**: An investigation with missing or insufficient data returns `data_insufficient` status and withholds definitive recommendations.
-2. **Deterministic Data Integrity**: Calculated metrics are computed directly from source rows before LLM reasoning; models are instructed never to invent numbers.
-3. **Transparent Market Status**: If market web search returns no sources, market intelligence is marked `MARKET INTELLIGENCE UNAVAILABLE`.
-4. **Failure Resiliency**: Provider outages or timeouts do not crash runs; fallback providers or deterministic summaries are returned safely.
+The current API is intended for local development and evaluation. It does not implement application authentication or authorization, and it should not be exposed to untrusted networks as-is. Before production deployment, add identity and access controls, tenant isolation, rate limiting, secure upload validation, managed secrets, HTTPS, retention controls, monitoring, and a security review.
