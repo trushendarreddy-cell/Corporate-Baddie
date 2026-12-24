@@ -1,6 +1,6 @@
 # Corporate-Baddie Decision Analyst
 
-A marketplace-ready, local-first edition of Corporate-Baddie focused on one clear job: profile a business CSV, calculate reproducible descriptive evidence, flag unusual values for review, and guide an agent to produce a decision brief without overstating certainty.
+A marketplace-focused, local-first edition of Corporate-Baddie. It profiles a business CSV, calculates reproducible descriptive evidence, flags unusual values for review, and guides an agent to produce an evidence-led decision brief.
 
 ## Quick start
 
@@ -23,14 +23,36 @@ The analyzer writes a JSON report to stdout and exits non-zero on invalid input.
 
 ## What it does not do
 
-This edition does not yet parse Excel, connect to a database, forecast, establish causality, execute generated code, call external research tools, or use the main application's optional Analytica-AI bridge. The accompanying skill instructions tell a host agent how to use its actually available research tools without exposing private records.
+This edition does not parse Excel, connect to a database, forecast, establish causality, execute generated code, or call external research tools. Agensi research tools are called by the buyer's connected agent from the skill instructions; bundled scripts cannot call Agensi tools.
 
 ## Agensi packaging
 
-Submit the contents of this directory as the skill package, subject to Agensi's current upload requirements and review. Keep the original Corporate-Baddie application and its MIT licence separate. Do not list the full web application as if it were a standalone skill.
+The upload ZIP is built from an explicit allowlist by `../build_package.py`. It contains only:
 
-Before publishing, test the exact uploaded package in Agensi's target agent environment, confirm that the runtime can execute the helper script, and verify the current payout, refund, tool-pricing, and creator terms directly in the creator dashboard.
+- `SKILL.md`
+- `scripts/analyze_csv.py`
+- `examples/sample_sales.csv`
+
+Build and validate it from the repository root:
+
+```bash
+python marketplace/agensi/build_package.py --output dist/corporate-baddie-decision-analyst.zip
+```
+
+The builder checks required frontmatter, text-only file types, the 20 KB per-script guideline, the 50 MB ZIP limit, the exact file allowlist, and ZIP integrity. GitHub Actions builds the ZIP and publishes it as the `corporate-baddie-agensi-skill` workflow artifact.
+
+Agensi runs each bundled script as shipped from a temporary file. A script cannot read other files from the skill package, so the analyzer is self-contained and accepts the user's CSV path as an argument. The package deliberately excludes tests, repository metadata, and this development README.
+
+Keep the original Corporate-Baddie application and its MIT licence separate. Do not list the full web application as if it were a standalone skill.
+
+## Research and tool costs
+
+The skill asks the buyer before using the named Agensi Exa research tool. It plans one focused query per run by default; additional searches require a revised plan and approval. Tool usage is charged separately to the buyer's Agensi balance and does not increase creator revenue. Prices are not hard-coded because Agensi can change them.
 
 ## Data handling
 
-The helper runs locally and performs no network access. Do not pass raw customer-level, employee, financial-account, or otherwise confidential records to third-party research tools. Only use external research with the user's informed authorization and non-sensitive query terms.
+The helper runs locally and performs no network access. Do not pass raw customer-level, employee, financial-account, or otherwise confidential records to third-party research tools. External research uses only minimized, non-sensitive questions and requires buyer approval.
+
+## Before publishing
+
+Test the exact ZIP in a connected Agensi agent, verify that the agent can run the packaged Python script against a user-selected CSV, inspect the live listing preview, and confirm payout eligibility and creator terms in the dashboard.
