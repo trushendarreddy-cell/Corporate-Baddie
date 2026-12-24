@@ -293,7 +293,13 @@ Quick test:
 ```bash
 cd marketplace/agensi/corporate-baddie-decision-analyst
 python -m unittest discover -s tests -v
-python scripts/analyze_csv.py examples/sample_sales.csv --question "What should we investigate?"
+python scripts/analyze_csv.py examples/sample_sales.csv --question "Compare revenue by region" --group-by region --metric revenue
+```
+
+Build the clean Agensi upload ZIP (also generated as a GitHub Actions artifact):
+
+```bash
+python marketplace/agensi/build_package.py --output dist/corporate-baddie-decision-analyst.zip
 ```
 
 ---
