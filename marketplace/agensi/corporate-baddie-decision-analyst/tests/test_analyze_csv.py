@@ -33,7 +33,7 @@ class AnalyzeCsvTests(unittest.TestCase):
             self.assertEqual(revenue["detected_type"], "numeric")
             self.assertEqual(revenue["missing"], 2)
             self.assertTrue(any(item["column"] == "revenue" for item in report["anomaly_signals"]))
-            self.assertIn("not a probability", report["evidence_note"])
+            self.assertIn("does not assign a probability", report["evidence_note"])
 
     def test_numeric_parser_handles_commas_currency_and_parentheses(self):
         self.assertEqual(parse_number("$1,250.50"), 1250.5)
