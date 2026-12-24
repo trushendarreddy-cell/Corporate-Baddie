@@ -77,7 +77,7 @@ app.get('/api/health', async (_req, res, next) => {
       memoryBytes: process.memoryUsage().rss,
       storage: 'ready',
       providers: {
-        grok: Boolean(process.env.XAI_API_KEY),
+        grok: Boolean(process.env.XAI_API_KEY || process.env.GROQ_API_KEY),
         gemini: Boolean(process.env.GEMINI_API_KEY),
         zai: Boolean(process.env.ZAI_API_KEY),
         primary: process.env.LLM_PRIMARY || 'grok',

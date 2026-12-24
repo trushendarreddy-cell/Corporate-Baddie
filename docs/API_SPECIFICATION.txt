@@ -1,179 +1,107 @@
-================================================================================
-CORPORATEBADDIE - REST API SPECIFICATION
-================================================================================
+CORPORATEBADDIE — REST API SPECIFICATION
+=========================================
 
 Base URL: http://localhost:4000/api
 Content-Type: application/json
-Authentication: Local development (session / local environment)
 
---------------------------------------------------------------------------------
-1. HEALTH & SYSTEM ENDPOINTS
---------------------------------------------------------------------------------
+SECURITY NOTE
+-------------
+The current API is intended for local development and evaluation. It does not
+implement application authentication or authorization. Do not expose it to
+untrusted networks without adding and reviewing appropriate security controls.
 
-GET /api/health
-Description: System status, storage accessibility, uptime, and active LLM providers.
-Response Headers:
-  X-Request-ID: <uuidv4>
-Response 200 OK:
-{
-  "ok": true,
-  "service": "corporatebaddie-api",
-  "timestamp": "2026-09-21T08:00:00.000Z",
-  "storage": "ready",
-  "uptime": 142.5,
-  "environment": "development",
-  "providers": {
-    "grok": true,
-    "gemini": true,
-    "primary": "grok"
-  },
-  "version": "api-v4"
-}
+1. HEALTH
+---------
 
-GET /api/ready
-Description: Readiness check for process monitors.
-Response 200 OK:
-{ "ready": true }
+GET /health
+Returns API status, storage availability, uptime, and configured provider flags.
 
---------------------------------------------------------------------------------
-2. WORKSPACE MANAGEMENT
---------------------------------------------------------------------------------
+GET /ready
+Returns a readiness response based on access to the configured data directory.
+Returns HTTP 503 when the storage directory is unavailable.
 
-GET /api/workspaces
-Description: Retrieve list of all registered business workspaces.
-Response 200 OK:
-{ "workspaces": [ { "id": "...", "name": "...", "industry": "..." } ] }
+2. WORKSPACES
+-------------
 
-POST /api/workspaces
-Description: Register a new workspace.
-Request Body:
-{
-  "name": "NorthStar Retail Corp",
-  "industry": "Retail / E-Commerce",
-  "country": "United States",
-  "currency": "USD",
-  "region": "North America",
-  "description": "Omnichannel inventory and sales optimization",
-  "objective": "Reduce stockouts and improve gross margins",
-  "kpis": ["Revenue", "Gross Margin", "Stockout Rate"]
-}
-Response 201 Created:
-{ "workspace": { "id": "...", ... } }
+GET /workspaces
+Lists registered workspaces.
 
-GET /api/workspaces/:workspaceId
-Description: Retrieve workspace details and associated datasets.
+POST /workspaces
+Creates a workspace. Required fields: name, industry, country, currency.
+Optional fields include region, description, objective, and kpis.
 
-PATCH /api/workspaces/:workspaceId
-Description: Update workspace attributes.
-Allowed fields: name, industry, country, region, currency, description, objective, kpis.
+GET /workspaces/:workspaceId
+Returns workspace metadata and associated datasets.
 
---------------------------------------------------------------------------------
-3. DATASET INGESTION & MANAGEMENT
---------------------------------------------------------------------------------
+PATCH /workspaces/:workspaceId
+Updates allowed workspace fields: name, industry, country, region, currency,
+description, objective, and kpis.
 
-GET /api/workspaces/:workspaceId/datasets
-Description: List all datasets attached to the workspace.
+3. DATASETS
+-----------
 
-POST /api/workspaces/:workspaceId/datasets/upload
-Description: Upload a file (CSV, XLSX, XLS) for ingestion.
-Content-Type: multipart/form-data
-Form Fields:
-  file: <Binary file content>
-Response 201 Created:
-{
-  "dataset": {
-    "id": "...",
-    "workspaceId": "...",
-    "name": "sales_q3_2026.csv",
-    "rowCount": 14200,
-    "columnCount": 12,
-    "columns": [...],
-    "storagePath": "server/data/tables/....jsonl",
-    "sha256": "...",
-    "uploadedAt": "2026-09-19T08:00:00.000Z"
-  }
-}
+GET /workspaces/:workspaceId/datasets
+Lists datasets attached to a workspace.
 
-GET /api/workspaces/:workspaceId/relationships
-Description: Detect candidate foreign keys and joinable columns across datasets.
+POST /workspaces/:workspaceId/datasets/upload
+Uploads one CSV, XLSX, or XLS file as multipart/form-data using the field "file".
+The current upload limit is 100 MB. The server profiles the dataset and stores
+parsed records under the configured local data directory.
 
-GET /api/datasets/:datasetId
-Description: Retrieve complete column statistics, types, and sample rows.
+GET /workspaces/:workspaceId/relationships
+Returns candidate join relationships between datasets in a workspace.
 
-DELETE /api/datasets/:datasetId
-Description: Delete dataset metadata and remove raw JSONL records from disk.
-Response 204 No Content.
+GET /datasets/:datasetId
+Returns dataset metadata, column profiles, and preview information.
 
---------------------------------------------------------------------------------
-4. INVESTIGATION & REASONING PIPELINE
---------------------------------------------------------------------------------
+DELETE /datasets/:datasetId
+Deletes dataset metadata and its stored table records. Returns HTTP 204 on success.
 
-POST /api/investigations
-Description: Execute an investigation run over workspace data.
-Request Body:
-{
-  "workspaceId": "...",
-  "question": "Why did gross margin decline 4.2% in Q3 despite revenue growth?",
-  "datasetIds": ["dataset-id-1", "dataset-id-2"] // optional
-}
-Response 201 Created:
-{
-  "runId": "inv-...",
-  "workspaceId": "...",
-  "question": "...",
-  "status": "complete",
-  "findings": [
-    {
-      "claim": "Logistics expediting surcharges increased 28% in August.",
-      "type": "empirical",
-      "evidence": "Dataset sales_q3: column 'shipping_expedited_cost'"
-    }
-  ],
-  "anomalies": [...],
-  "trends": [...],
-  "forecasts": [...],
-  "confidence": 88,
-  "recommendation": "Transition 35% of expedited air freight to regional distribution centers.",
-  "ai": {
-    "provider": "grok",
-    "model": "grok-4.6",
-    "response": "...",
-    "grounded": true
-  },
-  "audit": {
-    "llmUsed": true,
-    "evidenceCoverage": 94,
-    "dataQualityScore": 92,
-    "toolTrace": ["dataset_profiler", "metric_calculator", "planner_agent", "compiler"]
-  }
-}
+4. INVESTIGATIONS
+-----------------
 
-GET /api/investigations?workspaceId=:workspaceId
-Description: List historical investigation runs for a workspace.
+POST /investigations
+Starts an investigation. Required JSON fields:
+- workspaceId: string
+- question: non-empty string (maximum 4,000 characters)
+- datasetIds: optional array of dataset ID strings
 
-GET /api/investigations/:runId
-Description: Fetch full output for a specific investigation run.
+The response contains the investigation status, findings, metrics, anomaly and
+trend signals, evidence coverage, recommendation fields, AI metadata where
+available, and audit metadata. An insufficient-data result is returned when
+the selected evidence cannot support the requested analysis.
 
-GET /api/investigations/:runId/evidence
-Description: Granular inspection of claims, anomalies, citations, and metrics.
+GET /investigations?workspaceId=...
+Lists investigation history for the specified workspace.
 
-GET /api/investigations/:runId/audit
-Description: Inspection of tool execution trace, data signatures, and signals.
+GET /investigations/:runId
+Returns the stored investigation result.
 
-POST /api/ask
-Description: Ask a grounded follow-up question regarding a completed investigation.
-Request Body:
-{
-  "workspaceId": "...",
-  "runId": "...",
-  "question": "What specific shipping routes drove the cost spike?"
-}
-Response 200 OK:
-{
-  "answer": "...",
-  "provider": "grok",
-  "model": "grok-4.6",
-  "sources": [...],
-  "grounded": true
-}
-================================================================================
+GET /investigations/:runId/evidence
+Returns findings, anomaly and trend signals, available sources, audit metadata,
+data-quality score, and evidence coverage.
+
+GET /investigations/:runId/audit
+Returns audit metadata, data sources, question signals, and run status.
+
+5. FOLLOW-UP QUESTIONS
+----------------------
+
+POST /ask
+Required JSON fields:
+- workspaceId: string
+- question: non-empty string (maximum 4,000 characters)
+- runId: optional investigation run ID
+
+The answer is generated using the selected investigation record as context.
+Provider availability depends on configured credentials and service access.
+
+6. OPERATIONAL NOTES
+--------------------
+
+- API port defaults to 4000 and can be changed with API_PORT.
+- DATA_DIR controls local persistence and defaults to ./server/data.
+- CORS_ORIGIN controls the allowed origin(s); configure trusted origins explicitly.
+- Responses include an X-Request-ID header.
+- This API specification describes the current local application, not a hosted
+  or authenticated multi-tenant service.

@@ -1,77 +1,69 @@
-================================================================================
-CORPORATEBADDIE - SYSTEM ARCHITECTURE & TOPOLOGY
-================================================================================
+CORPORATEBADDIE — SYSTEM ARCHITECTURE
+====================================
 
-+-----------------------------------------------------------------------------+
-|                         CLIENT TIER (Browser / React 19)                    |
-+-----------------------------------------------------------------------------+
-|  [3D Intro Sphere]        [Workspace Setup]         [Executive Dashboard]   |
-|   Three.js Canvas           Wizard & Uploader        KPI Grid & Datasets    |
-|   Orbital Nodes             Schema Inspector         Live Pipeline Monitor  |
-|                                                                             |
-|  [Investigation Workbench]                          [AskCorporateBaddie]    |
-|   Hypothesis Tree & Evidence Cards                   Grounded AI Q&A        |
-|   Anomaly & Trend Telemetry                          PDF Brief Generator    |
-+-----------------------------------------------------------------------------+
-                                      |
-                         HTTP / JSON  | (Vite proxy :3000 -> :4000)
-                                      v
-+-----------------------------------------------------------------------------+
-|                     APPLICATION & API TIER (Express / Node.js)              |
-+-----------------------------------------------------------------------------+
-|  REST Controllers (server/index.ts)                                         |
-|    /api/workspaces, /api/datasets, /api/investigations, /api/ask            |
-|                                                                             |
-|  File Ingestion & Profiling (server/ingest.ts)                              |
-|    - CSV / XLSX / XLS parser with SHA-256 fingerprinting                    |
-|    - Automatic column type & null-rate inference                            |
-|                                                                             |
-|  Workspace & Investigation Repository (server/store.ts)                     |
-|    - Metadata: server/data/corporatebaddie.json                             |
-|    - Datasets: server/data/tables/*.jsonl                                   |
-|    - Deterministic metrics, trends, anomaly math                            |
-|                                                                             |
-|  Multi-Provider LLM Fallback Coordinator (server/llm.ts)                    |
-|    - Primary: xAI Grok (grok-4.6 / qwen)                                    |
-|    - Secondary: Google Gemini (gemini-2.5-flash via @google/genai)          |
-|    - Tertiary: Z.ai GLM (glm-5 via OpenAI client)                           |
-+-----------------------------------------------------------------------------+
-                                      |
-                   JSON IPC Subprocess| (Child process stdin/stdout)
-                                      v
-+-----------------------------------------------------------------------------+
-|                 MULTI-AGENT REASONING ENGINE (Python 3.11)                  |
-+-----------------------------------------------------------------------------+
-|  Analytica-AI Bridge (server/agent_bridge.py)                               |
-|                                                                             |
-|   [Planner Agent]      -> Decomposes executive questions into sub-goals.    |
-|          |                                                                  |
-|          v                                                                  |
-|   [Coding Agent]       -> Generates & executes Pandas queries on JSONL.     |
-|          |                                                                  |
-|          v                                                                  |
-|   [Web Search Agent]   -> Fetches DuckDuckGo live market benchmarks.        |
-|          |                                                                  |
-|          v                                                                  |
-|   [Critic Agent]       -> Validates evidence sufficiency & removes bias.    |
-|          |                                                                  |
-|          v                                                                  |
-|   [Compiler Agent]     -> Formulates structured executive brief payload.    |
-+-----------------------------------------------------------------------------+
-                                      |
-                   Verification & QA  | (Automated deterministic tests)
-                                      v
-+-----------------------------------------------------------------------------+
-|                 AUTOMATED TEST & VERIFICATION SUITES                        |
-+-----------------------------------------------------------------------------+
-|  1. Execution Engine Suite (scripts/test-execution-engine.ts)               |
-|     - Pipeline stage transitions (IDLE -> ANALYTICS -> SYNTHESIS -> DONE)   |
-|     - Legacy & workspace dataset identifier normalizations                  |
-|  2. Confidence Engine Suite (scripts/test-confidence-engine.ts)             |
-|     - Bounded 0.0-1.0 confidence math, penalty degradation rules            |
-|  3. Failure Guardrail Suite (scripts/test-failure-engine.ts)                |
-|     - Strategic option profiles (opt-1 Safe, opt-2 Aggressive, opt-3 Blitz) |
-|     - Catastrophic risk tolerance checks & stress testing                   |
-+-----------------------------------------------------------------------------+
-================================================================================
++-------------------------------+
+| Browser Client                |
+| React / TypeScript / Three.js |
+| Workspace, dashboard, reports|
++---------------+---------------+
+                |
+                | HTTP / JSON
+                v
++-------------------------------+
+| Express API                   |
+| server/index.ts               |
+| Health, workspace, dataset,   |
+| investigation, evidence, Q&A  |
++---------------+---------------+
+                |
+       +--------+---------+
+       |                  |
+       v                  v
++--------------+   +-------------------+
+| Ingestion    |   | Workspace Store   |
+| CSV/XLSX/XLS |   | JSON metadata     |
+| Profiling    |   | JSONL data tables |
+| SHA-256      |   +-------------------+
++--------------+
+       |
+       v
++-------------------------------+
+| Deterministic Analysis        |
+| Metrics, data quality,        |
+| anomaly and evidence signals  |
++---------------+---------------+
+                |
+       +--------+---------+
+       |                  |
+       v                  v
++--------------+   +-------------------+
+| Optional     |   | LLM Provider Layer|
+| Python Bridge|   | xAI/Groq          |
+| Pandas       |   | Gemini            |
+| External     |   | Z.ai              |
+| Analytica-AI |   +-------------------+
++--------------+
+       |
+       v
++-------------------------------+
+| Investigation Result          |
+| Findings, uncertainty,         |
+| recommendation, audit data    |
++---------------+---------------+
+                |
+                v
++-------------------------------+
+| Frontend                      |
+| Evidence inspection, Q&A,     |
+| PDF / JSON / CSV exports      |
++-------------------------------+
 
+NOTES
+-----
+
+- The Python bridge is optional and depends on a separately installed
+  Analytica-AI project for its external LLM integration.
+- The current backend does not guarantee external market research.
+- Evidence coverage is not a probability or guarantee of correctness.
+- The default persistence layer uses local JSON metadata and JSONL tables.
+- The API does not currently provide authentication or tenant isolation.
