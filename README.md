@@ -1,329 +1,266 @@
 # CorporateBaddie
 
-> **Agentic Decision Intelligence Platform — Evidence Over Eloquence**  
-> Turning complex corporate data into defensible strategic decisions through an interactive 3D decision core, Analytica-AI multi-agent reasoning, deterministic evidence verification, and executive intelligence reporting.
+> **Evidence-first business decision intelligence.**
+> Turn business datasets into traceable findings, risk signals, and practical decision briefs.
 
-![The 3D decision core and onboarding experience](docs/images/intro.jpg)
+[![CI](https://github.com/trushendarreddy-cell/Corporate-Baddie/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/trushendarreddy-cell/Corporate-Baddie/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-An investigation result. The recommendation is derived from the computed
-drivers, and the confidence score reflects evidence coverage rather than
-model certainty:
+![CorporateBaddie 3D decision core and onboarding](docs/images/intro.jpg)
 
-![An investigation result with a recommendation, driver analysis, and evidence coverage](docs/images/dashboard.jpg)
+CorporateBaddie is a full-stack decision-support application for exploring business data and investigating operational questions. It combines deterministic data profiling and metric calculations with optional LLM-assisted reasoning, a guided investigation workspace, and exportable reports.
 
----
+The central principle is simple: **a fluent answer is not evidence.** The application is designed to make data coverage, assumptions, anomalies, and uncertainty visible instead of presenting unsupported conclusions as facts.
 
-## Overview
+![CorporateBaddie investigation dashboard](docs/images/dashboard.jpg)
 
-CorporateBaddie bridges the gap between raw business datasets and executive decision-making. Standard generative AI tools often produce plausible-sounding narratives without mathematical grounding or verifiable citations. CorporateBaddie takes the opposite approach: every recommendation, scenario, and risk score is strictly grounded in verified internal datasets, live market telemetry, and tamper-evident audit trails.
+## Project status
 
-The platform combines an interactive Three.js 3D intelligence core with an autonomous multi-agent reasoning pipeline (`Analytica-AI`). If external AI providers become unreachable or API keys are not supplied, CorporateBaddie falls back to deterministic local statistical algorithms so operations never halt.
+CorporateBaddie is an actively developed project intended for local evaluation and continued engineering. The repository includes automated CI, application test suites, a production frontend build, and a separate Agensi skill package.
 
----
+It is **not yet a hardened public production service**. Authentication, authorization, tenant isolation, production-grade secrets management, rate limiting, and deployment-specific operational controls must be implemented and reviewed before exposing the API to untrusted users or the public internet.
 
-## Key Capabilities
+## What it does
 
-### 1. Interactive 3D Decision Core & Orbital Intelligence
-- **Three.js Visual Engine**: Multi-layered icosahedron structure with analytical vertex markers, structural beams, and animated depth layers.
-- **Six Orbital Intelligence Nodes**: Visualizes the six continuous dimensions of strategic analysis: Data, Analysis, Market, Evidence, Risk, and Decision.
-- **Physics-Based Controls**: Fluid drag-to-rotate interaction with momentum damping, cursor parallax, and smooth camera convergence into the workspace.
-- **GPU Resilience**: Built-in recovery from WebGL context loss and automated resource disposal on unmount to eliminate memory leaks.
+- **Create workspaces** with business context, objectives, currency, and KPIs.
+- **Import tabular data** from CSV, XLSX, and XLS files.
+- **Profile datasets** with inferred column types, missing-value statistics, sample rows, and SHA-256 file fingerprints.
+- **Explore dataset relationships** by identifying candidate join keys across uploaded datasets.
+- **Run investigations** against selected workspace data using deterministic calculations and structured reasoning.
+- **Inspect evidence** through findings, anomalies, trends, data-quality indicators, and investigation audit records.
+- **Ask follow-up questions** using the evidence attached to an investigation.
+- **Export reports** as executive PDF briefs and structured JSON/CSV audit data.
+- **Visualize the workflow** through a React interface and interactive Three.js decision core.
 
-### 2. Analytica-AI Multi-Agent Reasoning
-- **Subprocess Bridge (`server/agent_bridge.py`)**: Connects the Node.js API to the Python Analytica-AI reasoning framework.
-- **Specialized Agent Roster**:
-  - **Planner Agent**: Breaks complex business questions into quantitative sub-hypotheses.
-  - **Coding Agent**: Generates and runs deterministic analytical code directly against local JSONL tables.
-  - **Research Agent**: Collects live external benchmarks and market signals via DuckDuckGo.
-  - **Critic Agent**: Stress-tests assumptions, checks calculation bounds, and flags conflicting evidence.
-  - **Compiler Agent**: Assembles findings into executive summaries, risk breakdowns, and falsification boundaries.
+### AI provider support
 
-### 3. Resilient Multi-Provider LLM Fallback
-- **Tiered Failover Strategy**:
-  1. **xAI / Grok** (`grok-4.6`) with live web search capabilities
-  2. **Google Gemini** (`gemini-2.5-flash`) via the official `@google/genai` SDK
-  3. **Z.ai** (`glm-5`) via OpenAI-compatible API
-- **Deterministic Independence**: If external providers fail or credentials are omitted, the local engine computes exact metrics, anomaly bounds, and evidence summaries without dropping data.
+The backend supports a configurable provider fallback sequence:
 
-### 4. Decision Confidence Engine & Failure Modes
-- **Evidence Sufficiency Scoring**: Mathematically derives decision confidence from data coverage, sample size, anomaly density, and source verification. Never inflates scores artificially.
-- **Pre-Mortem Failure Analysis**: Evaluates strategic options against catastrophic failure profiles (such as burn rate spikes, customer churn cascades, and compliance risks) with concrete mitigation playbooks.
+1. xAI or Groq through the grok provider slot.
+2. Google Gemini.
+3. Z.ai.
 
-### 5. Ingestion, Profiling & Auditability
-- **Multi-Format Ingestion**: Supports CSV, XLSX, and XLS file formats with automated schema inference, missing value detection, and SHA-256 fingerprinting.
-- **Candidate Relationship Detection**: Automatically identifies joinable keys and foreign relationships across workspace datasets.
-- **Executive Export**: Generates publication-ready PDF briefs, machine-readable JSON runs, and structured CSV audit logs.
+Set LLM_PRIMARY to choose the first provider. The remaining providers are attempted as fallbacks. Provider credentials are optional for local deterministic data workflows, but AI-generated reasoning requires at least one valid provider key.
 
----
+The optional Python bridge can connect to a separately installed Analytica-AI project. That integration is not bundled as a self-contained multi-agent runtime in this repository. The current bridge performs local Pandas-based analysis and attempts to use the configured external project's LLM integration when available.
 
-## System Architecture
+**External market research is not guaranteed by the current application.** Do not treat a missing source list as verified market intelligence. The separate Agensi skill documents an approval-based external research workflow for marketplace users.
 
-```mermaid
-flowchart TB
-    subgraph Frontend["Frontend Client (React 19 + Vite 6 + Tailwind CSS 4)"]
-        Intro["3D Intro Experience (Three.js)"]
-        Wizard["Workspace Onboarding Wizard"]
-        Workspace["Executive Workspace & KPIs"]
-        Workbench["Investigation Workbench"]
-        AskCB["AskCorporateBaddie Grounded Q&A"]
-    end
+## How it works
 
-    subgraph Backend["Backend Server (Express + TypeScript :4000)"]
-        API["REST API Layer (server/index.ts)"]
-        Store["Persistent Store (JSONL Tables & Workspace Catalog)"]
-        Ingest["Dataset Profiler & Schema Inference"]
-        LLM["Multi-Provider Fallback (Grok / Gemini / Z.ai)"]
-    end
+~~~mermaid
+flowchart TD
+    U[User] --> F[React workspace]
+    F --> API[Express REST API]
+    API --> ING[CSV / XLSX / XLS ingestion]
+    ING --> STORE[Local JSONL store and workspace catalog]
+    API --> DET[Deterministic profiling and metrics]
+    API --> PY[Optional Python bridge]
+    API --> LLM[Configurable LLM provider fallback]
+    DET --> RES[Investigation result and audit data]
+    PY --> RES
+    LLM --> RES
+    RES --> UI[Evidence view, follow-up Q&A, PDF and data exports]
+~~~
 
-    subgraph Agents["Multi-Agent Reasoning Bridge (Python 3.11)"]
-        Bridge["server/agent_bridge.py"]
-        Planner["Planner Agent"]
-        Coder["Coding Agent"]
-        Search["Web Research Agent"]
-        Critic["Critic Agent"]
-        Compiler["Compiler Agent"]
-    end
+### Main components
 
-    Frontend <-->|"REST API / Streaming JSON"| API
-    API --> Store
-    API --> Ingest
-    API --> LLM
-    API <-->|"Subprocess IPC"| Bridge
-    Bridge --> Planner --> Coder --> Search --> Critic --> Compiler
-```
+| Layer | Implementation | Responsibility |
+|---|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS | Workspace setup, dashboard, investigation UI, reporting |
+| 3D experience | Three.js | Interactive decision-core visualization and onboarding |
+| API | Node.js, Express, TypeScript | Workspace, dataset, investigation, and Q&A endpoints |
+| Data ingestion | Multer, XLSX, custom profiling | CSV/Excel parsing, schema inference, file fingerprints |
+| Persistence | JSON metadata and JSONL tables | Local workspace and dataset storage |
+| Reasoning | Deterministic TypeScript engines and optional LLM providers | Evidence calculations and assisted synthesis |
+| Optional bridge | Python 3.11+, Pandas, external Analytica-AI checkout | Local Python analysis and optional external LLM integration |
 
----
+## Quick start
 
-## Tech Stack
+### Requirements
 
-- **Frontend**: React 19, TypeScript, Vite 6, Tailwind CSS 4, Motion (Framer Motion), Three.js, Lucide Icons, jsPDF
-- **Backend**: Node.js, Express, TypeScript, tsx, Multer, XLSX
-- **Agent Intelligence**: Python 3.11, Analytica-AI, DuckDuckGo Search, Pandas, NumPy
-- **Supported AI Models**: xAI Grok, Google Gemini 2.5 Flash, Z.ai GLM-5
-- **Testing & Tooling**: tsx, native Node assertion suites, ESLint, TypeScript compiler
+- Node.js 20 or newer
+- npm 10 or newer
+- Python 3.11 or newer only if you intend to configure the optional Python bridge
 
----
+### 1. Clone and install
 
-## Quick Start
-
-### Prerequisites
-- **Node.js**: v20.0.0 or higher
-- **npm**: v10.0.0 or higher
-- **Python**: v3.11 or higher (optional, required for the Python multi-agent bridge)
-
-### 1. Installation
-
-```bash
+~~~bash
 git clone https://github.com/trushendarreddy-cell/Corporate-Baddie.git
 cd Corporate-Baddie
-npm install
-```
+npm ci
+~~~
 
-### 2. Environment Setup
+### 2. Configure the environment
 
-Copy the sample environment file:
+Create a local environment file:
 
-```bash
-# Windows PowerShell
-Copy-Item .env.example .env
-
+~~~bash
 # macOS / Linux
 cp .env.example .env
-```
 
-Configure your preferred API keys in `.env` (the platform functions in deterministic mode even without external keys):
+# Windows PowerShell
+Copy-Item .env.example .env
+~~~
 
-```env
-API_PORT=4000
-CORS_ORIGIN=http://localhost:3000
-DATA_DIR=./server/data
-VITE_API_URL=
+Add credentials only for the providers you intend to use. Never commit .env or real credentials.
 
-LLM_PRIMARY=grok
-LLM_TIMEOUT_MS=30000
+| Variable | Purpose | Default |
+|---|---|---|
+| API_PORT | Express API port | 4000 |
+| CORS_ORIGIN | Allowed browser origin(s), comma-separated | http://localhost:3000 |
+| DATA_DIR | Local data directory | ./server/data |
+| LLM_PRIMARY | First provider: grok, gemini, or zai | grok |
+| LLM_TIMEOUT_MS | Provider request timeout | 30000 |
+| XAI_API_KEY | xAI credential | Optional |
+| GROQ_API_KEY | Groq credential for the grok provider slot | Optional |
+| XAI_MODEL | Override model for the xAI/Groq provider slot | Provider-dependent |
+| GEMINI_API_KEY | Google Gemini credential | Optional |
+| GEMINI_MODEL | Gemini model override | gemini-2.5-flash |
+| ZAI_API_KEY | Z.ai credential | Optional |
+| ZAI_MODEL | Z.ai model override | glm-5 |
+| ZAI_BASE_URL | Z.ai-compatible API base URL | https://api.z.ai/api/paas/v4 |
 
-XAI_API_KEY=your_xai_key_here
-XAI_MODEL=grok-4.6
+For the optional Python bridge, configure AGENT_PYTHON with the Python executable, AGENT_HOME with the external project's import path, and ANALYTICA_AI_HOME with its checkout path. The bridge also requires its Python dependencies, including Pandas and python-dotenv, plus a compatible external Analytica-AI installation.
 
-GEMINI_API_KEY=your_gemini_key_here
-GEMINI_MODEL=gemini-2.5-flash
+### 3. Start the application
 
-ZAI_API_KEY=your_zai_key_here
-ZAI_MODEL=glm-5
-ZAI_BASE_URL=https://api.z.ai/api/paas/v4
-```
+Run the frontend and API together:
 
-### 3. Running Locally
-
-To run both backend and frontend concurrently:
-
-```bash
+~~~bash
 npm run dev:full
-```
+~~~
 
-Or run them in separate terminals:
+Or run them separately:
 
-```bash
-# Terminal 1: Backend API (:4000)
+~~~bash
+# Terminal 1
 npm run api
 
-# Terminal 2: Frontend Client (:3000)
+# Terminal 2
 npm run dev
-```
+~~~
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open http://localhost:3000. The API listens on http://localhost:4000.
 
----
+## API overview
 
-## REST API Reference
+Base URL: http://localhost:4000/api
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health status, storage availability, and configured LLM providers |
-| `GET` | `/api/ready` | Readiness probe for container orchestration and process managers |
-| `GET` | `/api/workspaces` | List all registered workspaces |
-| `POST` | `/api/workspaces` | Create a workspace with industry, currency, objectives, and KPIs |
-| `GET` | `/api/workspaces/:workspaceId` | Retrieve workspace metadata and attached dataset references |
-| `PATCH` | `/api/workspaces/:workspaceId` | Update workspace parameters or strategic objectives |
-| `GET` | `/api/workspaces/:workspaceId/datasets` | List all ingested datasets for a given workspace |
-| `POST` | `/api/workspaces/:workspaceId/datasets/upload` | Upload and profile CSV, XLSX, or XLS dataset files |
-| `GET` | `/api/workspaces/:workspaceId/relationships` | Analyze candidate joins and cross-dataset relationships |
-| `GET` | `/api/datasets/:datasetId` | Retrieve detailed column statistics, data types, and preview rows |
-| `DELETE` | `/api/datasets/:datasetId` | Delete dataset metadata and clean up stored JSONL tables |
-| `POST` | `/api/investigations` | Run a new investigation (triggers deterministic analytics, agents, and LLMs) |
-| `GET` | `/api/investigations?workspaceId=...` | List past investigation runs for a workspace |
-| `GET` | `/api/investigations/:runId` | Retrieve full investigation output, findings, metrics, and confidence |
-| `GET` | `/api/investigations/:runId/evidence` | Inspect verified claims, detected anomalies, trends, and citations |
-| `GET` | `/api/investigations/:runId/audit` | View audit trail, tool execution traces, and telemetry |
-| `POST` | `/api/ask` | Ask grounded follow-up questions restricted to active evidence |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health | API health, storage status, and configured provider flags |
+| GET | /ready | Storage readiness probe |
+| GET / POST | /workspaces | List or create workspaces |
+| GET / PATCH | /workspaces/:workspaceId | Read or update workspace metadata |
+| GET | /workspaces/:workspaceId/datasets | List workspace datasets |
+| POST | /workspaces/:workspaceId/datasets/upload | Upload CSV, XLSX, or XLS data |
+| GET | /workspaces/:workspaceId/relationships | Detect candidate dataset relationships |
+| GET / DELETE | /datasets/:datasetId | Read or delete a dataset |
+| POST | /investigations | Run a workspace investigation |
+| GET | /investigations?workspaceId=... | List investigation history |
+| GET | /investigations/:runId | Read an investigation |
+| GET | /investigations/:runId/evidence | Inspect findings, signals, and evidence |
+| GET | /investigations/:runId/audit | Inspect audit metadata |
+| POST | /ask | Ask a follow-up question about an investigation |
 
----
+See [docs/API_SPECIFICATION.txt](docs/API_SPECIFICATION.txt) for request and response details.
 
-## Repository Structure
+## Data, evidence, and uncertainty
 
-```text
-Corporate-Baddie/
-├── .env.example                # Sample environment template
-├── server/                     # Backend API & storage services
-│   ├── agent_bridge.py         # Analytica-AI Python multi-agent bridge
-│   ├── index.ts                # Express server and route handlers
-│   ├── ingest.ts               # File parser, profiler, and SHA-256 hasher
-│   ├── llm.ts                  # Multi-provider LLM fallback engine
-│   ├── store.ts                # JSONL file store & workspace repository
-│   └── data/                   # Local persistence directory
-│       ├── corporatebaddie.json# Workspaces and investigation catalog
-│       └── tables/             # Stored dataset JSONL tables
-├── src/                        # Frontend application source
-│   ├── App.tsx                 # Root layout and application view router
-│   ├── main.tsx                # Entry point and intro lifecycle controller
-│   ├── components/             # React views and interface modules
-│   │   ├── DecisionCore3D.tsx  # Interactive 3D intelligence core
-│   │   ├── IntroExperience.tsx # Cinematic Three.js intro and onboarding
-│   │   ├── DataWorkspace.tsx   # Executive analytics dashboard
-│   │   ├── AskCorporateBaddie.tsx # Grounded AI Q&A panel
-│   │   ├── WorkspaceCreationPage.tsx # Guided workspace onboarding wizard
-│   │   ├── ContextUploadModals.tsx   # File and context ingestion modals
-│   │   └── ui/                 # Reusable UI primitives and modules
-│   │       ├── CommandHeader.tsx     # Navigation and system status header
-│   │       └── InvestigateModule.tsx # Investigation workbench
-│   ├── services/               # API client with isomorphic runtime handling
-│   ├── state/                  # State management & analytical logic
-│   │   ├── confidenceEngine.ts # Evidence sufficiency scoring engine
-│   │   ├── failureEngine.ts    # Pre-mortem risk & failure profile engine
-│   │   └── executionEngine.ts  # Multi-stage investigation coordinator
-│   └── utils/                  # PDF generation, formatting, and audit export
-├── scripts/                    # Test suites and development utilities
-│   ├── test-execution-engine.ts# Pipeline execution and fallback tests
-│   ├── test-confidence-engine.ts# Evidence scoring and penalty tests
-│   └── test-failure-engine.ts  # Pre-mortem profile guardrail tests
-├── package.json                # Project dependencies and script declarations
-└── vite.config.ts              # Vite configuration and Rollup chunk splitting
-```
+- Deterministic metrics are calculated from ingested records before LLM-assisted synthesis.
+- Missing or insufficient evidence should be surfaced rather than filled with invented values.
+- An anomaly is a signal for investigation, not proof of cause.
+- Correlation does not establish causation.
+- The application's confidence metric is an evidence-sufficiency indicator, not a calibrated probability that a recommendation is correct.
+- LLM output is decision support. Users remain responsible for validating assumptions and deciding what actions to take.
+- Workspace data is stored locally by default under server/data. Treat uploaded business data as sensitive and use only synthetic or authorized datasets during evaluation.
 
----
+## Development and quality checks
 
-## Testing & Quality Assurance
+Run the same checks used by the repository CI workflow:
 
-CorporateBaddie includes automated test suites covering pipeline execution, confidence computation, and risk guardrails:
-
-```bash
-# Type check the entire codebase
+~~~bash
+# TypeScript typecheck
 npm run lint
 
-# Run all test suites
+# Application test suites
 npm run test:all
 
-# Run individual test suites
-npm test                      # Pipeline execution and deterministic data engine
-npm run test:confidence       # Evidence sufficiency and degradation weighting
-npm run test:failure          # Failure profiles and pre-mortem guardrails
-
-# Production build and bundle chunk validation
+# Production frontend build
 npm run build
 
-# Preview production build locally
+# Preview the production build locally
 npm run preview
-```
+~~~
 
----
+The CI workflow also runs the Agensi skill's Python unit tests and builds its upload archive. See [GitHub Actions](https://github.com/trushendarreddy-cell/Corporate-Baddie/actions).
+
+## Repository layout
+
+~~~text
+.
+├── .github/workflows/       # CI workflow
+├── docs/                    # Architecture, API, and development docs
+├── marketplace/agensi/      # Separate Agensi skill and package builder
+├── scripts/                 # Application test suites
+├── server/                  # Express API, ingestion, storage, LLM, Python bridge
+├── src/                     # React application, UI, state, and services
+├── .env.example             # Safe local configuration template
+├── package.json
+└── vite.config.ts
+~~~
+
+## Agensi marketplace edition
+
+The repository includes a separate [Corporate-Baddie Decision Analyst skill](marketplace/agensi/corporate-baddie-decision-analyst/README.md). It packages a focused CSV analysis workflow for agent marketplaces; it does not install or run the full React/Express application.
+
+Run its tests:
+
+~~~bash
+cd marketplace/agensi/corporate-baddie-decision-analyst
+python -m unittest discover -s tests -v
+~~~
+
+Build the upload archive:
+
+~~~bash
+python marketplace/agensi/build_package.py --output dist/corporate-baddie-decision-analyst.zip
+~~~
+
+See [marketplace/agensi/listing-copy.md](marketplace/agensi/listing-copy.md) for the draft listing description and submission checklist.
+
+## Security and production deployment
+
+This repository is currently configured for local development and evaluation. Before deploying it for real users:
+
+- Add authentication, authorization, and workspace-level tenant isolation.
+- Restrict CORS to trusted origins and put the API behind HTTPS.
+- Add request rate limits, upload quotas, and abuse controls.
+- Validate file content as well as extensions; scan uploads where appropriate.
+- Define retention, deletion, backup, and encryption policies for business datasets.
+- Store provider credentials in a managed secrets system.
+- Add structured logs, monitoring, alerting, and operational health checks.
+- Review dependency advisories and run security scanning in CI.
+- Perform a security review of LLM prompts, tool permissions, and data egress.
+
+See [SECURITY.md](SECURITY.md) for vulnerability reporting guidance and [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow.
 
 ## Documentation
 
-Architecture specs and reference material live in [`docs/`](docs/README.md):
-
-| Document | Covers |
-|---|---|
-| [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup and workflow |
-| [SYSTEM_ARCHITECTURE.txt](docs/SYSTEM_ARCHITECTURE.txt) | Component and data-flow map |
-| [API_SPECIFICATION.txt](docs/API_SPECIFICATION.txt) | REST endpoint reference |
-| [PROJECT_OVERVIEW.txt](docs/PROJECT_OVERVIEW.txt) | Product framing |
-| [INTRO_USER_GUIDE.md](docs/INTRO_USER_GUIDE.md) | 3D onboarding walkthrough |
-| [server/README.md](server/README.md) | Backend and agent bridge internals |
-
----
-
-## Agent Marketplace Edition
-
-A separate, local-first skill package is available at [marketplace/agensi/corporate-baddie-decision-analyst](marketplace/agensi/corporate-baddie-decision-analyst/README.md). It packages a focused CSV investigation workflow for agent marketplaces without requiring users to deploy the full React/Express application.
-
-The marketplace edition includes a dependency-free Python CSV profiler, example data, unit tests, explicit analytical limitations, and an agent workflow for evidence-led decision briefs. It is intentionally separate from the main application. The helper does not make network requests, perform forecasting, prove causality, or claim statistical confidence.
-
-Quick test:
-
-```bash
-cd marketplace/agensi/corporate-baddie-decision-analyst
-python -m unittest discover -s tests -v
-python scripts/analyze_csv.py examples/sample_sales.csv --question "Compare revenue by region" --group-by region --metric revenue
-```
-
-Build the clean Agensi upload ZIP (also generated as a GitHub Actions artifact):
-
-```bash
-python marketplace/agensi/build_package.py --output dist/corporate-baddie-decision-analyst.zip
-```
-
----
-
-## Governance & Operating Principles
-
-1. **Evidence Over Eloquence**: No recommendation is produced without verifiable quantitative backing.
-2. **Deterministic Independence**: If AI models are unavailable, deterministic math and logic still deliver complete data profiles.
-3. **No Hallucinated Market Context**: When external market search connectors are inactive, the system explicitly reports `MARKET INTELLIGENCE UNAVAILABLE`.
-4. **Transparent Uncertainty**: Gaps in historical depth, missing dimensions, or conflicting signals are explicitly surfaced.
-5. **Private Credentials**: `.env` and proprietary data files are strictly protected from git tracking.
-
----
+- [Development guide](docs/DEVELOPMENT.md)
+- [System architecture](docs/SYSTEM_ARCHITECTURE.txt)
+- [API specification](docs/API_SPECIFICATION.txt)
+- [Project overview](docs/PROJECT_OVERVIEW.txt)
+- [Documentation index](docs/README.md)
+- [Backend guide](server/README.md)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Distributed under the MIT License. See [LICENSE](LICENSE).
 
----
+## Maintainer
 
-## Author
-
-**T. Rushendar Reddy**  
-AI/ML Engineer & Full-Stack Architect  
-Hyderabad, India  
-Email: [trushendarreddy@gmail.com](mailto:trushendarreddy@gmail.com)  
-GitHub: [@trushendarreddy-cell](https://github.com/trushendarreddy-cell)
+**T. Rushendar Reddy** · [GitHub](https://github.com/trushendarreddy-cell) · [Email](mailto:trushendarreddy@gmail.com)
