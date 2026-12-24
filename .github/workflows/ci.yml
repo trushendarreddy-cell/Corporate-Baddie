@@ -34,5 +34,14 @@ jobs:
         working-directory: marketplace/agensi/corporate-baddie-decision-analyst
         run: python -m unittest discover -s tests -v
 
+      - name: Build Agensi upload ZIP
+        run: python marketplace/agensi/build_package.py --output "$RUNNER_TEMP/corporate-baddie-decision-analyst.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corporate-baddie-agensi-skill
+          path: ${{ runner.temp }}/corporate-baddie-decision-analyst.zip
+          if-no-files-found: error
+
       - name: Build application
         run: npm run build
