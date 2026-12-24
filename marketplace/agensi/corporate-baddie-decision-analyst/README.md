@@ -7,17 +7,18 @@ A marketplace-focused, local-first edition of Corporate-Baddie. It profiles a bu
 Requires Python 3.10+ and no third-party packages.
 
 ```bash
-python scripts/analyze_csv.py examples/sample_sales.csv --question "What should we investigate in this sales dataset?"
+python scripts/analyze_csv.py examples/sample_sales.csv --question "Compare revenue by region" --group-by region --metric revenue
 python -m unittest discover -s tests -v
 ```
 
-The analyzer writes a JSON report to stdout and exits non-zero on invalid input. It never modifies the input file or makes network requests.
+The analyzer writes a JSON report to stdout and exits non-zero on invalid input. Use `--group-by` and `--metric` together for category-level comparisons. It never modifies the input file or makes network requests.
 
 ## What it does
 
 - Profiles rows, columns, missing cells, duplicate rows, and numeric coverage.
 - Calculates count, mean, median, min, max, sample standard deviation, and quartiles.
 - Flags IQR outliers as review signals.
+- Optionally aggregates a numeric metric by a categorical column for segment comparisons.
 - Emits explicit limitations and a non-probabilistic evidence note.
 - Uses only the Python standard library.
 
