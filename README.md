@@ -282,6 +282,22 @@ Architecture specs and reference material live in [`docs/`](docs/README.md):
 
 ---
 
+## Agent Marketplace Edition
+
+A separate, local-first skill package is available at [marketplace/agensi/corporate-baddie-decision-analyst](marketplace/agensi/corporate-baddie-decision-analyst/README.md). It packages a focused CSV investigation workflow for agent marketplaces without requiring users to deploy the full React/Express application.
+
+The marketplace edition includes a dependency-free Python CSV profiler, example data, unit tests, explicit analytical limitations, and an agent workflow for evidence-led decision briefs. It is intentionally separate from the main application. The helper does not make network requests, perform forecasting, prove causality, or claim statistical confidence.
+
+Quick test:
+
+```bash
+cd marketplace/agensi/corporate-baddie-decision-analyst
+python -m unittest discover -s tests -v
+python scripts/analyze_csv.py examples/sample_sales.csv --question "What should we investigate?"
+```
+
+---
+
 ## Governance & Operating Principles
 
 1. **Evidence Over Eloquence**: No recommendation is produced without verifiable quantitative backing.
