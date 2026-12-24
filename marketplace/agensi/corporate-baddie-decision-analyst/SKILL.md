@@ -41,9 +41,9 @@ The bundled script cannot call Agensi tools. Agensi tools are called by the buye
 2. **Inspect the input.** Identify file type, row count, columns, likely date/category/measure fields, missingness, duplicate rows, and schema problems. Never assume a column's meaning from its name alone.
 3. **Run deterministic analysis.** For CSV input, run the packaged `scripts/analyze_csv.py` exactly as shipped against the user's local CSV path:
    ```bash
-   python /path/to/analyze_csv.py /path/to/user-data.csv --question "Why did gross margin fall?"
+   python /path/to/analyze_csv.py /path/to/user-data.csv --question "Why did gross margin fall?" --group-by region --metric revenue
    ```
-   The host agent should use the packaged script file as supplied; do not rewrite or retype it. The script is self-contained, uses only Python's standard library, reads the specified CSV, and emits JSON to stdout. If the host cannot execute Python or cannot access the user-selected file, explain that limitation and continue only with clearly labelled manual analysis if the user agrees.
+   Add `--group-by CATEGORY_COLUMN --metric NUMERIC_COLUMN` when the question requires segment comparison (for example, revenue by region). Supply both flags together. The output then includes row counts, valid metric counts, sums, means, and medians per segment. The host agent should use the packaged script file as supplied; do not rewrite or retype it. The script is self-contained, uses only Python's standard library, reads the specified CSV, and emits JSON to stdout. If the host cannot execute Python or cannot access the user-selected file, explain that limitation and continue only with clearly labelled manual analysis if the user agrees.
 4. **Map evidence to the question.** Select relevant measures and segments. Distinguish descriptive findings, anomaly signals, hypotheses, and causal conclusions. An outlier is a lead for investigation, not proof of a cause.
 5. **Plan external research only when it can change the decision.** Draft one narrow, non-sensitive research question based on the aggregate business issue (for example, "What publicly documented factors affected retail gross margins in India during 2025–2026?"). Never include raw rows, customer or employee details, private company figures, account identifiers, confidential strategy, or other sensitive dataset contents.
 6. **Show the research plan before spending.** Tell the buyer that the next step uses the Agensi tool **Answer a question with citations** (Exa), normally one call. Show the exact query and ask for approval before running it. If that named tool is unavailable, do not substitute a paid tool without asking; report that external research was not performed.
@@ -58,7 +58,7 @@ Use this structure:
 
 - **Decision question**
 - **Executive answer** (or "insufficient evidence")
-- **Verified internal findings** (metric, value, calculation, dataset/column, row coverage)
+- **Verified internal findings** (metric, value, calculation, dataset/column, row coverage; include segment aggregates when requested)
 - **Anomaly signals** (method and affected rows; explicitly not causal proof)
 - **External context** (only if researched; cite each factual claim)
 - **Hypotheses** (supporting evidence, counter-evidence, missing test)
